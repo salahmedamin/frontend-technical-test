@@ -1,0 +1,38 @@
+.versions {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.5rem;
+  list-style: none;
+}
+
+.version {
+  padding: 0.75rem 0;
+}
+
+.version + .version {
+  border-top: 1px solid var(--border);
+}
+
+.date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0 0 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.date strong {
+  color: var(--accent-text);
+}
+
+.text {
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* What it says now stands out */
+.version:not(:first-child) .text {
+  color: var(--text-muted);
+}
