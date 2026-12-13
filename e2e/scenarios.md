@@ -21,53 +21,59 @@ Thibaut types, and Jeremie sees "écrit…" in the conversation and in the list.
 
 ![Two people talking live](../docs/media/live.webp)
 
-## 3. Editing, then deleting a message
+## 3. Unread messages
 
-Thibaut changes a message. Jeremie sees it live, marked "Modifié", and opens its history. Thibaut then deletes it, and both see "Message supprimé". [Test](smoke.spec.ts#L36-L59)
+Jeremie writes twice while Thibaut is on the list. The number of unread messages shows on the conversation and in the title of the tab, and goes away once Thibaut opens it. [Test](smoke.spec.ts#L36-L60)
+
+![Unread messages](../docs/media/unread.webp)
+
+## 4. Editing, then deleting a message
+
+Thibaut changes a message. Jeremie sees it live, marked "Modifié", and opens its history. Thibaut then deletes it, and both see "Message supprimé". [Test](smoke.spec.ts#L62-L85)
 
 ![Editing, then deleting a message](../docs/media/edit-and-delete.webp)
 
-## 4. An outage
+## 5. An outage
 
-The API is really stopped. The message fails and stays on screen. Once the API is back, nothing is sent until Thibaut clicks "Réessayer", and Jeremie receives it only once. [Test](smoke.spec.ts#L81-L99)
+The API is really stopped. The message fails and stays on screen. Once the API is back, nothing is sent until Thibaut clicks "Réessayer", and Jeremie receives it only once. [Test](smoke.spec.ts#L107-L125)
 
 ![An outage](../docs/media/outage.webp)
 
-## 5. Drafts
+## 6. Drafts
 
-Thibaut leaves in the middle of a message. The text is still there after a reload and shows in the list. Jeremie never sees it. [Test](smoke.spec.ts#L101-L114)
+Thibaut leaves in the middle of a message. The text is still there after a reload and shows in the list. Jeremie never sees it. [Test](smoke.spec.ts#L127-L140)
 
 ![Drafts](../docs/media/draft.webp)
 
-## 6. Pinning, then deleting for one person
+## 7. Pinning, then deleting for one person
 
-Thibaut pins a conversation, then deletes it. Jeremie still has it, and brings it back by writing. [Test](smoke.spec.ts#L116-L138)
+The page shows recent contacts. Camille is not one of them, so Thibaut searches for the name. [Test](smoke.spec.ts#L142-L164)
 
 ![Pinning, then deleting for one person](../docs/media/pin-and-delete.webp)
 
-## 7. A new conversation
+## 8. A new conversation
 
-The page shows recent contacts. Camille is not one of them, so Thibaut searches for the name. [Test](smoke.spec.ts#L69-L79)
+The page shows recent contacts. Camille is not one of them, so Thibaut finds her by name. [Test](smoke.spec.ts#L95-L105)
 
 ![A new conversation](../docs/media/new-conversation.webp)
 
-## 8. Switching account
+## 9. Switching account
 
-Choosing another person shows their own conversations. [Test](smoke.spec.ts#L61-L67)
+Choosing another person shows their own conversations. [Test](smoke.spec.ts#L87-L93)
 
 ![Switching account](../docs/media/switch-account.webp)
 
-## 9. On a phone
+## 10. On a phone
 
-One screen at a time, with a button to go back. [Test](smoke.spec.ts#L144-L151)
+One screen at a time, with a button to go back. [Test](smoke.spec.ts#L170-L177)
 
 ![On a phone](../docs/media/phone.webp)
 
-## 10. Accessibility
+## 11. Accessibility
 
 axe looks for problems such as weak contrast or missing labels, in the light and dark themes:
 
-- **Pages:** home, conversation, message search, new conversation. [Test](accessibility.spec.ts#L17)
-- **Menus and windows:** accounts, conversation menu, then the options, editing, history and deletion of a message. [Test](accessibility.spec.ts#L36)
+- **Pages:** home, conversation, message search, new conversation. [Test](accessibility.spec.ts#L18)
+- **Menus and windows:** accounts, conversation menu, then the options, editing, history and deletion of a message. [Test](accessibility.spec.ts#L41)
 
 ![Message options in the light theme, message history in the dark theme](../docs/media/windows.webp)
