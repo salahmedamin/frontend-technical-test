@@ -1,0 +1,42 @@
+.scroll {
+  composes: container from './Highlight.module.css';
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* An open menu would move away with its row */
+.scroll:has([aria-expanded='true']) {
+  overflow-y: hidden;
+}
+
+/* The other rows don't react to the mouse: a click there only closes the menu */
+.scroll:has([aria-expanded='true']) .row:not(:has([aria-expanded='true'])) {
+  pointer-events: none;
+}
+
+/* Keeps the place of the scrollbar meanwhile, or the rows would get wider */
+.scroll[data-overflows='true'] {
+  scrollbar-gutter: stable;
+}
+
+.list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: absolute;
+  top: 0;
+  right: 0.5rem;
+  left: 0.5rem;
+  /* Rows glide to their new place: pinned, or moved up by a new message */
+  transition: transform 250ms ease-out;
+}
+
+/* Each row is its own layer: an open menu would go under the next rows */
+.row:has([aria-expanded='true']) {
+  z-index: 1;
+}

@@ -7,32 +7,50 @@
     "dev:turbo": "next dev --turbo",
     "build": "next build",
     "start": "next start",
-    "start-server": "json-server --watch src/server/db.json --routes src/server/routes.json --middlewares src/server/middleware/conversations.js --port 3005",
+    "backfill-db": "node scripts/backfill-db.js",
+    "prestart-server": "node scripts/backfill-db.js",
+    "start-server": "node src/server/index.js",
+    "prestart-server:large": "node scripts/backfill-db.js src/server/db.large.json",
+    "start-server:large": "node src/server/index.js src/server/db.large.json",
+    "generate-large-db": "node scripts/generate-large-db.js",
     "test": "jest",
+    "test:e2e": "playwright test",
     "lint": "next lint"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   },
   "dependencies": {
-    "next": "^15.2.2",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-virtual": "^3.14.34",
+    "next": "^15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sharp": "^0.33.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@tanstack/react-query-devtools": "^5.108.7",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
+    "@types/jest": "^29.5.14",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "eslint": "^9.22.0",
-    "eslint-config-next": "^15.2.2",
+    "eslint-config-next": "^15.5.29",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
     "json-server": "^0.17.1",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "ws": "^8.23.2"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.35"
+    }
   }
 }

@@ -1,0 +1,54 @@
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -0.75rem;
+  border-radius: 50%;
+}
+
+.back:hover {
+  background: var(--highlight);
+  box-shadow: var(--highlight-shadow);
+}
+
+.names {
+  flex: 1;
+  min-width: 0;
+}
+
+.title,
+.realName {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: 1.25rem;
+}
+
+.realName {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* The list is already on screen */
+@media (min-width: 768px) {
+  .back {
+    display: none;
+  }
+}

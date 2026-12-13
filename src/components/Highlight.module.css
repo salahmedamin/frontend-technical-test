@@ -1,0 +1,26 @@
+.container {
+  position: relative;
+  /* Keeps the highlight above the container's background, and under its items */
+  isolation: isolate;
+}
+
+.highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--highlight-radius, 0.75rem);
+  background: var(--highlight);
+  box-shadow: var(--highlight-shadow);
+  pointer-events: none;
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    width 300ms cubic-bezier(0.32, 0.72, 0, 1), opacity 150ms;
+}
+
+.highlight[data-visible='false'] {
+  opacity: 0;
+}
+
+.highlight[data-instant='true'] {
+  transition: opacity 150ms;
+}

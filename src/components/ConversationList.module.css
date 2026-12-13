@@ -1,0 +1,152 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.item {
+  cursor: pointer;
+}
+
+button.item:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.row {
+  position: relative;
+}
+
+/* Stays marked while its menu is open. Opaque, to cover the highlight of the list */
+.row:has([aria-expanded='true']) .item {
+  background: var(--surface-hover);
+  box-shadow: var(--highlight-shadow);
+}
+
+.row a.item[aria-current='page'] {
+  background: var(--accent-soft);
+}
+
+.details {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.nickname {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.date {
+  flex: none;
+  margin-left: auto;
+  padding-left: 0.375rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.secondary {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.secondary[data-unread='true'] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+.unread {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.375rem;
+  min-width: 1.25rem;
+  padding: 0 0.3125rem;
+  border-radius: 0.625rem;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* A draft, or someone writing */
+.notice {
+  color: var(--accent-text);
+}
+
+.dateSkeleton {
+  display: inline-block;
+  width: 3rem;
+  height: 0.625rem;
+  border-radius: 0.25rem;
+  background: var(--skeleton);
+  vertical-align: middle;
+  animation: fade 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes fade {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Leaves room for the menu */
+.row .secondary {
+  padding-right: 2rem;
+}
+
+.pinned {
+  flex: none;
+  align-self: center;
+  height: 0.875rem;
+  color: var(--accent-text);
+}
+
+.menu {
+  position: absolute;
+  right: 0.375rem;
+  bottom: 0.375rem;
+}
+
+/* With a mouse, the dots only show on the row being used. They stay reachable
+   with the keyboard, and touch screens always show them */
+@media (hover: hover) {
+  .menu {
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+
+  .row:hover .menu,
+  .row:focus-within .menu {
+    opacity: 1;
+  }
+}

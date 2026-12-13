@@ -1,0 +1,64 @@
+.dialog {
+  composes: riseIn from '../styles/motion.module.css';
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+  animation: dim 180ms ease-out;
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+.content {
+  padding: 1rem;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+}
+
+.title {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--highlight);
+  box-shadow: var(--highlight-shadow);
+}
+
+.close:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}

@@ -1,0 +1,9 @@
+.banner {
+  composes: fadeIn from '../styles/motion.module.css';
+  margin: 0;
+  padding: 0.625rem 1.25rem;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.875rem;
+  text-align: center;
+}

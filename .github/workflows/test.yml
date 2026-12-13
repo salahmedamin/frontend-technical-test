@@ -8,9 +8,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
       with:
         node-version-file: '.nvmrc'
     - run: npm ci
+    - run: npm run lint
     - run: npm test
+    - run: npx playwright install --with-deps chromium
+    # Builds the production version, then uses it like a user would
+    - run: npm run test:e2e

@@ -1,9 +1,89 @@
+/* `accent` and `error` are backgrounds for white text. Their `-text` versions are for
+   text, icons and outlines, which have to be lighter on a dark page. */
+:root {
+  color-scheme: light;
+  --text: #1f2328;
+  --text-muted: #5c6370;
+  --accent: #b8430b;
+  --accent-hover: #963508;
+  --accent-text: #b8430b;
+  --accent-soft: #fdeee6;
+  --surface: #fff;
+  --surface-raised: #fff;
+  --surface-hover: #f4f4f5;
+  --highlight: rgb(0 0 0 / 6%);
+  --highlight-shadow: inset 0 1px 0 rgb(255 255 255 / 70%),
+    0 1px 2px rgb(0 0 0 / 20%);
+  --surface-message: #eeeef0;
+  --border: #e4e4e7;
+  --border-input: #85858f;
+  --error: #b3261e;
+  --error-text: #b3261e;
+  --error-soft: #fceeed;
+  --skeleton: #e4e4e7;
+  --logo-filter: none;
+  --show-in-light: inline-flex;
+  --show-in-dark: none;
+}
+
+/* Dark when chosen, or when the system is dark and nothing else was chosen.
+   CSS can't share one block between both cases: change them together. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text: #ececf0;
+  --text-muted: #a9aeb9;
+  --accent-text: #ff9d6b;
+  --accent-soft: #42281b;
+  --surface: #17181b;
+  --surface-raised: #222428;
+  --surface-hover: #2c2e34;
+  --highlight: rgb(255 255 255 / 8%);
+  --highlight-shadow: inset 0 1px 0 rgb(255 255 255 / 7%),
+    0 1px 2px rgb(0 0 0 / 32%);
+  --surface-message: #2c2e34;
+  --border: #36383f;
+  --border-input: #7d808b;
+  --error-text: #ffaaa2;
+  --error-soft: #421f1c;
+  --skeleton: #36383f;
+  --logo-filter: invert(1) hue-rotate(180deg);
+  --show-in-light: none;
+  --show-in-dark: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --text: #ececf0;
+    --text-muted: #a9aeb9;
+    --accent-text: #ff9d6b;
+    --accent-soft: #42281b;
+    --surface: #17181b;
+    --surface-raised: #222428;
+    --surface-hover: #2c2e34;
+    --highlight: rgb(255 255 255 / 8%);
+    --highlight-shadow: inset 0 1px 0 rgb(255 255 255 / 7%),
+      0 1px 2px rgb(0 0 0 / 32%);
+    --surface-message: #2c2e34;
+    --border: #36383f;
+    --border-input: #7d808b;
+    --error-text: #ffaaa2;
+    --error-soft: #421f1c;
+    --skeleton: #36383f;
+    --logo-filter: invert(1) hue-rotate(180deg);
+    --show-in-light: none;
+    --show-in-dark: inline-flex;
+  }
+}
+
 html,
 body {
   padding: 0;
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
-    Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  /* Set in _app.tsx. The others are for the letters it doesn't have, such as Arabic */
+  font-family: var(--font), system-ui, sans-serif;
+  color: var(--text);
+  background: var(--surface);
 }
 
 a {
@@ -13,4 +93,39 @@ a {
 
 * {
   box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Hidden on screen, still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+a,
+button {
+  transition: background-color 150ms, box-shadow 150ms, color 150ms,
+    opacity 150ms, transform 150ms;
+}
+
+button:active:enabled {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
 }

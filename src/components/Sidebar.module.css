@@ -1,0 +1,87 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* A whole pane, not something to act on */
+.sidebar:focus {
+  outline: none;
+}
+
+.header {
+  padding: 1rem 1.25rem 0.5rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.actions {
+  composes: container from './Highlight.module.css';
+  --highlight-radius: 50%;
+  display: flex;
+  margin-right: -0.5rem;
+}
+
+.logo {
+  display: inline-flex;
+  filter: var(--logo-filter);
+  border-radius: 0.25rem;
+}
+
+.search {
+  composes: slideIn from '../styles/motion.module.css';
+  margin: 0.5rem 0 0.25rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.conversations {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Moves together with the search field, instead of jumping */
+.conversations[data-move='down'] {
+  animation: move-down 200ms ease-out;
+}
+
+.conversations[data-move='up'] {
+  animation: move-up 200ms ease-out;
+}
+
+@keyframes move-down {
+  from {
+    transform: translateY(-3.5rem);
+  }
+}
+
+@keyframes move-up {
+  from {
+    transform: translateY(3.5rem);
+  }
+}

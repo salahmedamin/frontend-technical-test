@@ -1,6 +1,8 @@
 swagger: "2.0"
 info:
-  description: Simple API for frontend technical test - leboncoin
+  description: >-
+    Simple API for frontend technical test - leboncoin.
+    Live events are sent through a WebSocket, described in src/server/live.js
   version: 1.0.0
   title: Frontend technical test
 host: "localhost:3005"
@@ -12,6 +14,14 @@ tags:
     description: Everything about your Messages
   - name: users
     description: Everything about your Users
+  - name: nicknames
+    description: Names that a user gives to others
+  - name: drafts
+    description: Messages being written
+  - name: reads
+    description: What each user has read
+  - name: pins
+    description: Conversations kept at the top of the list
 schemes:
   - http
 paths:
@@ -82,8 +92,8 @@ paths:
     delete:
       tags:
         - conversations
-      summary: Delete one conversation
-      description: ""
+      summary: Delete one conversation for one user
+      description: "The other person keeps it. A new message brings it back for both"
       operationId: deleteConversationById
       produces:
         - application/json
@@ -93,9 +103,18 @@ paths:
           description: ID of the conversation
           required: true
           type: string
+        - name: userId
+          in: query
+          description: ID of the user who deletes it
+          required: true
+          type: string
       responses:
         "200":
           description: Success
+        "400":
+          description: No user
+        "404":
+          description: Not found, or already deleted by this user
         "503":
           description: Unavailable
   "/messages/{conversationId}":
@@ -146,12 +165,23 @@ paths:
           schema:
             type: object
             properties:
+              conversationId:
+                type: integer
+                format: int32
+              authorId:
+                type: integer
+                format: int32
               body:
                 type: string
               timestamp:
                 type: integer
+            required:
+              - conversationId
+              - authorId
+              - body
+              - timestamp
       responses:
-        "200":
+        "201":
           description: Success
           schema:
             type: object
@@ -163,11 +193,54 @@ paths:
         "503":
           description: Unavailable
   "/message/{messageId}":
+    put:
+      tags:
+        - messages
+      summary: Edit a message
+      description: "Only by its author. The previous versions are kept in its history"
+      operationId: editMessage
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - name: messageId
+          in: path
+          description: ID of the message
+          required: true
+          type: string
+        - name: userId
+          in: query
+          description: ID of the author
+          required: true
+          type: string
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              body:
+                type: string
+                maxLength: 1000
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: "#/definitions/Message"
+        "400":
+          description: Empty or too long
+        "403":
+          description: Not the author
+        "404":
+          description: Message not found
+        "503":
+          description: Unavailable
     delete:
       tags:
         - messages
       summary: Delete one message
-      description: ""
+      description: "Only by its author, for both people. Its text and history are removed"
       operationId: deleteMessage
       produces:
         - application/json
@@ -177,11 +250,20 @@ paths:
           description: ID of the message
           required: true
           type: string
+        - name: userId
+          in: query
+          description: ID of the author
+          required: true
+          type: string
       responses:
         "200":
           description: Success
-        "401":
-          description: Bad Token
+          schema:
+            $ref: "#/definitions/Message"
+        "403":
+          description: Not the author
+        "404":
+          description: Not found, or already deleted
         "503":
           description: Unavailable
   /users:
@@ -224,7 +306,250 @@ paths:
             $ref: "#/definitions/User"
         "503":
           description: Unavailable
+  "/nicknames/{userId}":
+    get:
+      tags:
+        - nicknames
+      summary: Get the nicknames that a user gives to others
+      description: "Private: only this user can see them"
+      operationId: getNicknamesByUserId
+      produces:
+        - application/json
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Nickname"
+        "503":
+          description: Unavailable
+  "/nicknames/{userId}/{contactId}":
+    put:
+      tags:
+        - nicknames
+      summary: Set or remove the nickname of a contact
+      description: "An empty nickname removes it. Safe to repeat"
+      operationId: setNickname
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          type: string
+        - name: contactId
+          in: path
+          description: ID of the person who gets the nickname
+          required: true
+          type: string
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              nickname:
+                type: string
+                maxLength: 40
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Invalid nickname
+        "503":
+          description: Unavailable
+  "/drafts/{conversationId}/{userId}":
+    put:
+      tags:
+        - drafts
+      summary: Save what a user is writing
+      description: "Private, and returned with the conversations of this user. An empty one removes it"
+      operationId: saveDraft
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - name: conversationId
+          in: path
+          description: ID of the conversation
+          required: true
+          type: string
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          type: string
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              body:
+                type: string
+                maxLength: 5000
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Invalid draft
+        "404":
+          description: Conversation not found
+        "503":
+          description: Unavailable
+  "/reads/{conversationId}/{userId}":
+    put:
+      tags:
+        - reads
+      summary: Save what a user has read
+      description: Private. The conversations of this user are returned with how many messages are left to read
+      operationId: saveRead
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - name: conversationId
+          in: path
+          description: ID of the conversation
+          required: true
+          type: string
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          type: string
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              messageId:
+                description: ID of the last message read
+                type: integer
+                format: int32
+      responses:
+        "200":
+          description: Success
+          schema:
+            type: object
+            properties:
+              unreadCount:
+                type: integer
+        "400":
+          description: Invalid message ID
+        "404":
+          description: Conversation not found
+        "503":
+          description: Unavailable
+  "/pins/{userId}":
+    get:
+      tags:
+        - pins
+      summary: Get the pinned conversations of a user
+      description: ""
+      operationId: getPinsByUserId
+      produces:
+        - application/json
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Pin"
+        "503":
+          description: Unavailable
+  "/pins/{userId}/{conversationId}":
+    put:
+      tags:
+        - pins
+      summary: Pin a conversation
+      description: "Safe to repeat"
+      operationId: addPin
+      produces:
+        - application/json
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          type: string
+        - name: conversationId
+          in: path
+          description: ID of the conversation
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Conversation not found
+        "503":
+          description: Unavailable
+    delete:
+      tags:
+        - pins
+      summary: Unpin a conversation
+      description: "Safe to repeat"
+      operationId: deletePin
+      produces:
+        - application/json
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          type: string
+        - name: conversationId
+          in: path
+          description: ID of the conversation
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "503":
+          description: Unavailable
 definitions:
+  Pin:
+    type: object
+    properties:
+      userId:
+        type: integer
+        format: int32
+      conversationId:
+        type: integer
+        format: int32
+  Nickname:
+    type: object
+    properties:
+      userId:
+        type: integer
+        format: int32
+      contactId:
+        type: integer
+        format: int32
+      nickname:
+        type: string
   Conversation:
     type: object
     properties:
@@ -244,6 +569,16 @@ definitions:
       lastMessageTimestamp:
         type: integer
         format: int32
+      # Null when nothing was said yet
+      lastMessage:
+        $ref: "#/definitions/Message"
+      draft:
+        description: What the user who asks started to write. Never the draft of the other person
+        type: string
+      unreadCount:
+        description: How many messages of the other person the user who asks hasn't read
+        type: integer
+        format: int32
   Message:
     type: object
     properties:
@@ -257,9 +592,22 @@ definitions:
         type: integer
         format: int32
       timestamp:
-        type: string
+        type: integer
       body:
         type: string
+      history:
+        description: What it said before, oldest first. Only there once the message was edited
+        type: array
+        items:
+          type: object
+          properties:
+            body:
+              type: string
+            replacedAt:
+              type: integer
+      isDeleted:
+        description: The body is then empty
+        type: boolean
   User:
     type: object
     properties:

@@ -1,0 +1,27 @@
+.actions {
+  composes: container from './Highlight.module.css';
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dangerous {
+  composes: action;
+  color: var(--error-text);
+}

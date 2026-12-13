@@ -1,0 +1,60 @@
+.preferences {
+  composes: container from './Highlight.module.css';
+  display: flex;
+  margin-right: -0.5rem;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trigger:hover {
+  color: var(--text);
+}
+
+/* One box around the icon and its arrow */
+.theme {
+  display: flex;
+}
+
+.theme .trigger {
+  min-width: 0;
+  padding: 0 0.25rem 0 0.625rem;
+}
+
+/* Small, but still wide enough to tap (24px) */
+.theme .arrow {
+  min-width: 1.5rem;
+  padding: 0 0.375rem 0 0;
+}
+
+.arrow svg {
+  transition: transform 200ms;
+}
+
+.arrow:hover svg {
+  transform: rotate(180deg);
+}
+
+/* The system can be light or dark, and only CSS knows it before the first display */
+.light {
+  display: var(--show-in-light);
+}
+
+.dark {
+  display: var(--show-in-dark);
+}
