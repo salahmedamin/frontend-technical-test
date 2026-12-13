@@ -1,3 +1,5 @@
+const { PHASE_PRODUCTION_BUILD } = require('next/constants')
+
 const isDev = process.env.NODE_ENV === 'development'
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3005'
 const apiOrigin = new URL(apiUrl).origin
@@ -37,4 +39,10 @@ const nextConfig = {
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
 }
 
-module.exports = nextConfig
+module.exports = phase => {
+  // The address is written in the build: forgetting it would only show once online
+  if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_API_URL) {
+    console.warn(`NEXT_PUBLIC_API_URL is not set: this build will use ${apiUrl}`)
+  }
+  return nextConfig
+}
