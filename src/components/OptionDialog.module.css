@@ -1,0 +1,50 @@
+.options {
+  composes: container from './Highlight.module.css';
+}
+
+.list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+
+.details {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.check {
+  flex: none;
+  color: var(--accent-text);
+}

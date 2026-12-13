@@ -1,0 +1,18 @@
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.avatar[data-small='true'] {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.8125rem;
+}

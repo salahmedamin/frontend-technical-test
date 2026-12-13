@@ -1,0 +1,46 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem;
+}
+
+.rows {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+
+.lines {
+  flex: 1;
+}
+
+.avatar,
+.line {
+  background: var(--skeleton);
+  animation: fade 1.2s ease-in-out infinite alternate;
+}
+
+.avatar {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+.line {
+  width: 55%;
+  height: 0.875rem;
+  margin: 0.2rem 0;
+  border-radius: 0.25rem;
+}
+
+.line + .line {
+  width: 30%;
+}
+
+@keyframes fade {
+  to {
+    opacity: 0.5;
+  }
+}
