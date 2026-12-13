@@ -3,6 +3,7 @@ import { fetchNicknames, type Nicknames } from '../../../api/nicknames'
 import { fetchUsersFromApi, type UserSearchResult } from '../../../api/users'
 import { getLoggedUserId } from '../../../utils/getLoggedUserId'
 import { fold, matchesWords } from '../../../utils/searchText'
+import { reportError } from '../../../utils/reportError'
 
 const MAX_RESULTS = 20
 const MAX_QUERY_LENGTH = 100
@@ -50,7 +51,7 @@ export default async function handler(
       hasMore: matches.length > MAX_RESULTS,
     })
   } catch (error) {
-    console.error(error)
+    reportError(error, '/api/users/search')
     res.status(503).json({ error: 'Unavailable' })
   }
 }

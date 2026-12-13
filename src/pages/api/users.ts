@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { fetchUsersFromApi } from '../../api/users'
 import type { PublicUser } from '../../types/user'
+import { reportError } from '../../utils/reportError'
 
 /** The API returns every user's token: this route keeps them out of the browser. */
 export default async function handler(
@@ -18,7 +19,7 @@ export default async function handler(
     const users = await fetchUsersFromApi()
     res.status(200).json(users)
   } catch (error) {
-    console.error(error)
+    reportError(error, '/api/users')
     res.status(503).json({ error: 'Unavailable' })
   }
 }

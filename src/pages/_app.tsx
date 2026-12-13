@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import NextApp, { type AppContext, type AppProps } from 'next/app'
 import localFont from 'next/font/local'
 import Head from 'next/head'
@@ -13,6 +13,7 @@ import { I18nProvider } from '../i18n'
 import { getRequestLocale, type Locale } from '../i18n/locale'
 import type { PageWithLayout } from '../types/page'
 import { getLoggedUserId } from '../utils/getLoggedUserId'
+import { reportUncaughtErrors } from '../utils/reportError'
 import { readTheme, type Theme } from '../utils/theme'
 import { LoggedUserContext } from '../utils/useLoggedUserId'
 import '../styles/globals.css'
@@ -42,6 +43,7 @@ export default function App({
   const [loggedUserId] = useState(userId ?? getLoggedUserId())
   // Useful until the browser has loaded the rest
   const [firstData] = useState<InitialData>(initialData ?? { pinnedIds: [] })
+  useEffect(reportUncaughtErrors, [])
   const getLayout = Component.getLayout ?? (page => page)
 
   return (

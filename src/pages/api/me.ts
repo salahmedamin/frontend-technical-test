@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { fetchUsersFromApi } from '../../api/users'
 import type { PublicUser } from '../../types/user'
 import { getLoggedUserId } from '../../utils/getLoggedUserId'
+import { reportError } from '../../utils/reportError'
 
 /** The logged user, without their token. */
 export default async function handler(
@@ -22,7 +23,7 @@ export default async function handler(
     if (user) res.status(200).json(user)
     else res.status(404).json({ error: 'Unknown user' })
   } catch (error) {
-    console.error(error)
+    reportError(error, '/api/me')
     res.status(503).json({ error: 'Unavailable' })
   }
 }

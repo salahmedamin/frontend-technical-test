@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { useI18n } from '../i18n'
+import { reportError } from '../utils/reportError'
 import { StatusMessage } from './StatusMessage'
 
 /** Last resort: a bug in one component must not leave a blank page. */
@@ -10,7 +11,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError
     return { hasError: true }
   }
 
-  // Production would report to a monitoring tool in componentDidCatch
+  componentDidCatch(error: unknown) {
+    reportError(error, 'interface')
+  }
 
   render() {
     return this.state.hasError ? <CrashMessage /> : this.props.children

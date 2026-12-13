@@ -126,14 +126,33 @@ describe('Home page', () => {
     expect(dialog.getByRole('button', { name: /Jeremie.*Utilisateur n° 2/ })).toBeInTheDocument()
   })
 
-  it('offers to reload when a component crashes', () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+  it('reports a component that crashes, and offers to reload', () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const error = new Error('bug')
     const Broken = () => {
-      throw new Error('bug')
+      throw error
     }
     renderPage(Broken)
     expect(screen.getByRole('alert')).toHaveTextContent('Un problème est survenu')
     expect(screen.getByRole('button', { name: 'Recharger la page' })).toBeInTheDocument()
+    expect(log).toHaveBeenCalledWith('[interface]', error)
+  })
+
+  it('also reports what breaks outside of rendering', () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const { unmount } = renderPage(HomePage)
+    const error = new Error('bug')
+    const reject = () =>
+      window.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: 'lost' }))
+    window.dispatchEvent(new ErrorEvent('error', { error }))
+    reject()
+    expect(log.mock.calls).toEqual([
+      ['[browser]', error],
+      ['[browser]', 'lost'],
+    ])
+    unmount()
+    reject()
+    expect(log).toHaveBeenCalledTimes(2)
   })
 })
 
