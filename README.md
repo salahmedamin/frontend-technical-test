@@ -10,7 +10,7 @@ I spent about 2 hours on it.
 
 ## Run it
 
-You need Node.js 20.9 or later.
+You need Node.js 22.12 or later.
 
 ```bash
 npm ci
@@ -23,7 +23,7 @@ npm run dev            # app on http://localhost:3000, in a second terminal
 | `npm test` | Unit and page tests |
 | `npm run test:e2e` | Main scenarios and accessibility, in a real browser. Run `npx playwright install chromium` once, and stop `npm run dev` |
 | `npm run build && npm start` | Production version. Set `NEXT_PUBLIC_API_URL` before building |
-| `npm run generate-large-db`, then `npm run start-server:large` | Mock API with 10,000 users and 90,000 messages |
+| `npm run generate-large-db`, then `npm run start-server:large` | Mock API with 10,000 users and more than 90,000 messages |
 
 **To try it with two people**, open a private window and click the round avatar to change account.
 
@@ -39,14 +39,14 @@ npm run dev            # app on http://localhost:3000, in a second terminal
 | Bonus 1: new conversation | Recent contacts first, the others through search: [page](src/components/RecipientPicker.tsx#L17-L47), [creation](src/api/conversations.ts#L76-L108) |
 | Bonus 2: server crashes | Data on screen stays there, and a failed message can be sent again: [every state of a request](src/components/QueryStatus.tsx#L19-L61), [timeouts and errors](src/api/client.ts#L35-L81) |
 
-I also added [unread messages](src/api/reads.ts#L26-L55), ["writing…"](src/components/TypingIndicator.tsx#L11-L30), [drafts](src/api/drafts.ts#L13-L62), [message editing and deletion](src/api/messages.ts#L96-L122), [search](src/components/MessageSearch.tsx#L26-L90), [pins](src/api/pins.ts#L19-L47), [nicknames](src/api/nicknames.ts#L30-L39), [a dark theme](src/styles/globals.css#L31-L52) and [a choice of account](src/components/AccountMenu.tsx#L17-L42).
+I also added [unread messages](src/api/reads.ts#L26-L55), ["writing…"](src/components/TypingIndicator.tsx#L11-L30), [drafts](src/api/drafts.ts#L13-L62), [message editing and deletion](src/api/messages.ts#L96-L120), [search](src/components/MessageSearch.tsx#L26-L90), [pins](src/api/pins.ts#L19-L47), [nicknames](src/api/nicknames.ts#L30-L39), [a dark theme](src/styles/globals.css#L31-L52) and [a choice of account](src/components/AccountMenu.tsx#L17-L42).
 
 ## Main choices
 
 - **Next.js 15, Pages Router and CSS Modules**, as in the original project. I upgraded Next.js within version 15 for its security fixes.
 - **TanStack Query** for server data and **TanStack Virtual** for long lists ([code](src/components/VirtualList.tsx#L17-L57)). No other state, interface or validation library: the app doesn't need them.
 - **The server sends the list in the first HTML**, in the right language and theme, which are saved in cookies. If the API takes more than 300 ms, the page leaves without the list and the browser loads it. [Code](src/api/fetchInitialData.ts#L13-L30)
-- **Live messages use a WebSocket, and sending uses HTTP**, which clearly says whether it worked. If the WebSocket is lost, the app reconnects, and refreshes every 10 seconds meanwhile. [Code](src/api/live.tsx#L90-L113)
+- **Live messages use a WebSocket, and sending uses HTTP**, which clearly says whether it worked. If the WebSocket is lost, the app reconnects, and refreshes every 10 to 30 seconds meanwhile. [Code](src/api/live.tsx#L90-L113)
 - **A failed message is never sent again automatically.** It may have reached the server before the connection dropped, so the user decides. [Code](src/api/queryClient.ts#L23-L29)
 - **API responses are checked before use.** If one conversation out of 50 is invalid, the other 49 still show. [Code](src/api/parsers.ts#L24-L43)
 - **User tokens stay on the server.** The API returns them with every user, so the app goes through its own routes, which remove them. [Code](src/pages/api/users.ts#L6-L25)
@@ -57,7 +57,7 @@ I also added [unread messages](src/api/reads.ts#L26-L55), ["writing…"](src/com
 - **Tests** go through whole pages, as a user would. Playwright runs the production version with the real mock API: [scenarios](e2e/scenarios.md).
 - **Accessibility:** it works with a keyboard, and axe finds no issue on the main screens, in both themes ([test](e2e/accessibility.spec.ts#L13-L78)).
 - **Checks on GitHub:** lint, tests and production build run at each push ([workflow](.github/workflows/test.yml#L15-L20)).
-- **Errors** go through [one function](src/utils/reportError.ts#L1-L4), ready for a monitoring tool.
+- **Unexpected errors** go through [one function](src/utils/reportError.ts#L1-L4), ready for a monitoring tool.
 
 ## Changes to the mock API
 

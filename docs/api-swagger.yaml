@@ -165,12 +165,23 @@ paths:
           schema:
             type: object
             properties:
+              conversationId:
+                type: integer
+                format: int32
+              authorId:
+                type: integer
+                format: int32
               body:
                 type: string
               timestamp:
                 type: integer
+            required:
+              - conversationId
+              - authorId
+              - body
+              - timestamp
       responses:
-        "200":
+        "201":
           description: Success
           schema:
             type: object

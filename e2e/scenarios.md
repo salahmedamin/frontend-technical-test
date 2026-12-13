@@ -47,13 +47,13 @@ Thibaut leaves in the middle of a message. The text is still there after a reloa
 
 ## 7. Pinning, then deleting for one person
 
-The page shows recent contacts. Camille is not one of them, so Thibaut searches for the name. [Test](smoke.spec.ts#L142-L164)
+Thibaut pins a conversation, then deletes it. Jeremie still has it, and brings it back by writing. [Test](smoke.spec.ts#L142-L164)
 
 ![Pinning, then deleting for one person](../docs/media/pin-and-delete.webp)
 
 ## 8. A new conversation
 
-The page shows recent contacts. Camille is not one of them, so Thibaut finds her by name. [Test](smoke.spec.ts#L95-L105)
+The page shows recent contacts. Camille is not one of them, so Thibaut searches for the name. [Test](smoke.spec.ts#L95-L105)
 
 ![A new conversation](../docs/media/new-conversation.webp)
 
