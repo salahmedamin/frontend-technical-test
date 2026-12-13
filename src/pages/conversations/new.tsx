@@ -1,5 +1,5 @@
-import Head from 'next/head'
 import { withMessagingLayout } from '../../components/MessagingLayout'
+import { PageTitle } from '../../components/PageTitle'
 import { PaneHeader } from '../../components/PaneHeader'
 import { RecipientPicker } from '../../components/RecipientPicker'
 import { useI18n } from '../../i18n'
@@ -12,9 +12,7 @@ const NewConversationPage: PageWithLayout = () => {
 
   return (
     <>
-      <Head>
-        <title>{`${t.newConversation} - leboncoin`}</title>
-      </Head>
+      <PageTitle title={t.newConversation} />
       <PaneHeader title={t.newConversation} />
       <RecipientPicker userId={userId} />
     </>

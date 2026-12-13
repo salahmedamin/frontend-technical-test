@@ -42,7 +42,7 @@ export function listOf<T>(parseItem: (data: unknown) => T) {
   }
 }
 
-const parseConversationFields = parserFor<Omit<Conversation, 'lastMessage' | 'draft'>>({
+const parseConversationFields = parserFor<Omit<Conversation, 'lastMessage' | 'draft' | 'unreadCount'>>({
   id: 'number',
   recipientId: 'number',
   recipientNickname: 'string',
@@ -70,13 +70,16 @@ export function parseMessage(data: unknown): Message {
 
 export function parseConversation(data: unknown): Conversation {
   const conversation = parseConversationFields(data)
-  const { lastMessage, draft } = data as Partial<Conversation>
+  const { lastMessage, draft, unreadCount } = data as Partial<Conversation>
   return {
     ...conversation,
     lastMessage: lastMessage ? parseMessage(lastMessage) : null,
     draft: typeof draft === 'string' ? draft : '',
+    unreadCount: typeof unreadCount === 'number' ? unreadCount : 0,
   }
 }
+
+export const parseUnread = parserFor<{ unreadCount: number }>({ unreadCount: 'number' })
 
 export const parsePin = parserFor<{ conversationId: number }>({ conversationId: 'number' })
 

@@ -92,7 +92,7 @@ export function useCreateConversation() {
         body: conversation,
         parse: parseCreated,
       })
-      return { ...conversation, id, lastMessage: null, draft: '' }
+      return { ...conversation, id, lastMessage: null, draft: '', unreadCount: 0 }
     },
     onSuccess: async conversation => {
       const { queryKey } = conversationsQuery(conversation.senderId)

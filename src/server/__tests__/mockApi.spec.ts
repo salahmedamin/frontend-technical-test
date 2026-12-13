@@ -212,6 +212,51 @@ describe('Drafts', () => {
   })
 })
 
+describe('Unread messages', () => {
+  const read = (userId: number, messageId: unknown) => call('PUT', `/reads/1/${userId}`, { messageId })
+
+  it('are those of the other person since the last one read', async () => {
+    expect((await getConversation(2)).unreadCount).toBe(1)
+    const { data: second } = await say(1, 1, 'Deux')
+    const { data: third } = await say(1, 1, 'Trois')
+    expect((await getConversation(2)).unreadCount).toBe(3)
+    expect((await getConversation(1)).unreadCount).toBe(0)
+
+    expect((await read(2, second.id)).data).toEqual({ unreadCount: 1 })
+    expect((await read(2, third.id)).data).toEqual({ unreadCount: 0 })
+    // An older answer arriving late changes nothing
+    expect((await read(2, second.id)).data).toEqual({ unreadCount: 0 })
+    expect((await getConversation(2)).unreadCount).toBe(0)
+    // Nobody can know what the other person has read
+    expect(await getConversation(1)).not.toHaveProperty('reads')
+  })
+
+  it('can not be read in advance, by a stranger, or without saying which', async () => {
+    await say(1, 1, 'Deux')
+    await read(2, 9999)
+    await say(1, 1, 'Trois')
+    expect((await getConversation(2)).unreadCount).toBe(1)
+    expect((await read(3, 1)).status).toBe(404)
+    expect((await read(2, 'tout')).status).toBe(400)
+  })
+
+  it('are forgotten when the conversation is deleted', async () => {
+    await say(1, 1, 'Deux')
+    await call('DELETE', '/conversation/1?userId=2')
+    await say(1, 1, 'Trois')
+    expect((await getConversation(2)).unreadCount).toBe(1)
+  })
+
+  it('are updated in the other tabs of the same person only', async () => {
+    const { data: second } = await say(1, 1, 'Deux')
+    const [me, other] = await Promise.all([listen(2), listen(1)])
+    await read(2, second.id)
+    await settle()
+    expect(me.events).toEqual([{ type: 'read', conversationId: 1, unreadCount: 0 }])
+    expect(other.events).toEqual([])
+  })
+})
+
 describe('Pins', () => {
   const getPins = async (userId: number) =>
     (await call('GET', `/pins/${userId}`)).data.map((pin: { conversationId: number }) => pin.conversationId)

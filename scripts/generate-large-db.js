@@ -67,6 +67,11 @@ for (let id = 1; id <= CONVERSATIONS; id++) {
     lastMessage: count > 0 ? messages[messages.length - 1] : null,
     deletedFor: [],
     drafts: [],
+    // A quarter of the conversations have something new
+    reads: [
+      { userId: ME.id, messageId: Math.max(0, messages.length - (id % 4 === 1 ? 4 : 0)) },
+      { userId: other.id, messageId: messages.length },
+    ],
   })
 }
 

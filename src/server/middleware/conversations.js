@@ -7,10 +7,18 @@ const MAX_MESSAGE_LENGTH = 1000
 const getParticipants = ({ senderId, recipientId }) => [senderId, recipientId]
 const isDeletedFor = ({ deletedFor = [] }, userId) => deletedFor.includes(userId)
 
-// What one person can see: never the draft of the other, nor whether they deleted it
-const toOwnView = ({ deletedFor, drafts = [], lastMessage = null, ...conversation }, userId) => ({
+const getLastReadId = ({ reads = [] }, userId) =>
+  reads.find(read => read.userId === userId)?.messageId ?? 0
+
+// What one person can see: never the draft of the other, what they read, nor whether they deleted it
+const toOwnView = (
+  { deletedFor, drafts = [], reads, lastMessage = null, ...conversation },
+  userId,
+  unreadCount
+) => ({
   ...conversation,
   lastMessage,
+  unreadCount,
   draft: drafts.find(draft => draft.userId === userId)?.body ?? '',
 })
 
@@ -42,6 +50,23 @@ const middleware = (req, res, next) => {
     conversation.drafts = body === '' ? others : [...others, { userId, body }]
   }
 
+  const saveRead = (conversation, messageId) => {
+    const others = (conversation.reads ?? []).filter(read => read.userId !== userId)
+    conversation.reads = [...others, { userId, messageId }]
+  }
+  // In one pass over the messages, as there can be thousands of both
+  const toOwnViews = (conversations, reader) => {
+    const lastReadIds = new Map(conversations.map(item => [item.id, getLastReadId(item, reader)]))
+    const unreadCounts = new Map()
+    db.get('messages')
+      .value()
+      .forEach(({ id, conversationId, authorId }) => {
+        if (authorId === reader || !(id > lastReadIds.get(conversationId))) return
+        unreadCounts.set(conversationId, (unreadCounts.get(conversationId) ?? 0) + 1)
+      })
+    return conversations.map(item => toOwnView(item, reader, unreadCounts.get(item.id) ?? 0))
+  }
+
   // `change` returns false when there was nothing to do
   const changeOwnMessage = change => {
     const message = db.get('messages').find({ id: Number(req.query?.id) }).value()
@@ -64,7 +89,7 @@ const middleware = (req, res, next) => {
         .get('conversations')
         .value()
         .filter(item => getParticipants(item).includes(reader) && !isDeletedFor(item, reader))
-      return reply(200, conversations.map(item => toOwnView(item, reader)))
+      return reply(200, toOwnViews(conversations, reader))
     }
 
     case 'POST conversations': {
@@ -74,13 +99,13 @@ const middleware = (req, res, next) => {
         .find(item => [senderId, recipientId].every(id => getParticipants(item).includes(id)))
         .value()
       if (!existing) {
-        req.body = { ...req.body, lastMessage: null, deletedFor: [], drafts: [] }
+        req.body = { ...req.body, lastMessage: null, deletedFor: [], drafts: [], reads: [] }
         return next()
       }
       // Two people only have one conversation: it comes back for the one who had deleted it
       existing.deletedFor = (existing.deletedFor ?? []).filter(id => id !== senderId)
       db.write()
-      return reply(201, toOwnView(existing, senderId))
+      return reply(201, toOwnViews([existing], senderId)[0])
     }
 
     // Only for the person who asks: the other one keeps the conversation
@@ -90,6 +115,7 @@ const middleware = (req, res, next) => {
       if (!conversation) return reply(404)
       conversation.deletedFor = [...(conversation.deletedFor ?? []), userId]
       saveDraft(conversation, '')
+      saveRead(conversation, conversation.lastMessage?.id ?? 0)
       getCollection('pins').remove({ userId, conversationId: conversation.id }).value()
       return save()
     }
@@ -122,6 +148,21 @@ const middleware = (req, res, next) => {
       if (!conversation) return reply(404)
       saveDraft(conversation, body)
       return save()
+    }
+
+    case 'PUT reads': {
+      const { messageId } = req.body
+      if (!Number.isInteger(messageId)) return reply(400)
+      const conversation = findOwnConversation(conversationId)
+      if (!conversation) return reply(404)
+      // Never goes back, when two tabs answer in the wrong order, nor beyond what was said
+      const lastId = conversation.lastMessage?.id ?? 0
+      saveRead(conversation, Math.max(getLastReadId(conversation, userId), Math.min(messageId, lastId)))
+      db.write()
+      const [{ unreadCount }] = toOwnViews([conversation], userId)
+      // For the other tabs and devices of the same person
+      req.app.live?.send([userId], { type: 'read', conversationId, unreadCount })
+      return reply(200, { unreadCount })
     }
 
     case 'GET pins':

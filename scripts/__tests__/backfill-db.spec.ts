@@ -22,12 +22,15 @@ it('completes a database created before the features', () => {
     lastMessageTimestamp: 30,
     deletedFor: [],
     drafts: [],
+    // Nothing old is marked as unread
+    reads: [{ userId: 1, messageId: 3 }, { userId: 2, messageId: 3 }],
   })
   expect(data.conversations[1]).toMatchObject({
     senderNickname: 'Patrick',
     recipientNickname: 'Thibaut',
     lastMessage: null,
     lastMessageTimestamp: 7,
+    reads: [],
   })
   expect(data).toMatchObject({ nicknames: [], pins: [] })
 })
@@ -45,12 +48,14 @@ it('keeps what users did, and leaves out strangers', () => {
   Object.assign(data.conversations[0], {
     deletedFor: [2, 2, 9],
     drafts: [{ userId: 1, body: 'Je passe' }, { userId: 9, body: '?' }],
+    reads: [{ userId: 2, messageId: 1 }, { userId: 9, messageId: 3 }],
   })
   data.pins = [{ userId: 1, conversationId: 1 }]
   backfill(data)
   expect(data.conversations[0]).toMatchObject({
     deletedFor: [2],
     drafts: [{ userId: 1, body: 'Je passe' }],
+    reads: [{ userId: 2, messageId: 1 }],
   })
   expect(data.pins).toHaveLength(1)
 })

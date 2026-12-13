@@ -22,6 +22,7 @@ const conversation = (id: number, lastMessageTimestamp: number) => ({
   lastMessageTimestamp,
   lastMessage: null,
   draft: '',
+  unreadCount: 0,
 })
 
 let client: QueryClient

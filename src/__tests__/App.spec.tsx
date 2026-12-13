@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { onlineManager } from '@tanstack/react-query'
 import type { Router } from 'next/router'
+import type { ReactNode } from 'react'
 import App from '../pages/_app'
 import HomePage from '../pages'
 import ConversationPage from '../pages/conversations/[id]'
@@ -9,6 +10,9 @@ import type { Locale } from '../i18n'
 import { createQueryClient } from '../api/queryClient'
 import { installFakeApi } from '../testing/fakeApi'
 import { goTo, mockRouter } from '../testing/router'
+
+// Next.js fills it outside of React. React can also do it, which is enough here
+jest.mock('next/head', () => ({ children }: { children: ReactNode }) => children)
 
 jest.mock('next/router', () => ({
   useRouter: () => jest.requireActual('../testing/router').mockRouter,
@@ -54,6 +58,14 @@ describe('Home page', () => {
     renderPage(HomePage)
     expect(screen.getByRole('heading', { level: 1, name: 'Messages' })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /Jeremie/ })).toBeInTheDocument()
+  })
+
+  it('shows how many messages are unread, also in the title', async () => {
+    api.lastReadIds[1] = 0
+    renderPage(HomePage)
+    expect(await screen.findByRole('link', { name: /1 message non lu.*Jeremie/ })).toBeInTheDocument()
+    expect(screen.getAllByText(/non lu/)).toHaveLength(1)
+    await waitFor(() => expect(document.title).toBe('(1) Messages - leboncoin'))
   })
 
   it('changes the language without changing the address, and remembers it', async () => {
@@ -299,6 +311,22 @@ describe('Conversation page', () => {
     const log = await openAndSend('<img src=x onerror=alert(1)>')
     expect(await within(log).findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument()
     expect(log.querySelector('img')).toBeNull()
+  })
+
+  it('marks the messages as read when opened, again later if it fails', async () => {
+    api.lastReadIds[1] = 0
+    api.failWith = (_method, path) => (path.startsWith('/reads') ? 503 : undefined)
+    renderPage(ConversationPage)
+    await screen.findByText('Toujours disponible ?')
+    const getReads = () =>
+      jest.mocked(global.fetch).mock.calls.filter(([url]) => String(url).endsWith('/reads/1/1'))
+    await waitFor(() => expect(getReads()).toHaveLength(1))
+    expect(api.lastReadIds[1]).toBe(0)
+
+    api.failWith = () => undefined
+    await act(() => queryClient.refetchQueries({ queryKey: ['messages', 1] }))
+    await waitFor(() => expect(api.lastReadIds[1]).toBe(2))
+    await waitFor(() => expect(document.title).toBe('Jeremie - leboncoin'))
   })
 
   it('never resends a failed message by itself, but lets the user do it', async () => {

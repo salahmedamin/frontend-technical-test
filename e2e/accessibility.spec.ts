@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { expect, getList, getMessages, test, THIBAUT } from './fixtures'
+import { API_PORT } from '../playwright.config'
+import { expect, getList, getMessages, JEREMIE, test, THIBAUT } from './fixtures'
 
 /** What a machine can detect: contrast, missing names, wrong roles… The rest needs a person. */
 async function expectNoIssue(page: Page, screen: string) {
@@ -17,6 +18,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test('axe finds no issue on the pages', async ({ openAs }) => {
       const page = await openAs(THIBAUT)
       await expect(getList(page).getByRole('link', { name: /Jeremie/ })).toBeVisible()
+      await page.request.post(`http://localhost:${API_PORT}/messages/1`, {
+        data: { conversationId: 1, authorId: JEREMIE, timestamp: 1_800_000_000, body: 'Bonjour' },
+      })
+      await expect(getList(page)).toContainText('1 message non lu')
       await expectNoIssue(page, 'home')
 
       await page.goto('/conversations/1')

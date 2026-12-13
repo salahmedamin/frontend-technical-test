@@ -50,7 +50,7 @@ export const useMessages = (conversationId: number | undefined) => {
 
 /** A message that has just been sent or received, also shown in the list. */
 export function addMessage(queryClient: QueryClient, userId: number, message: Message) {
-  const { id, conversationId, timestamp } = message
+  const { id, conversationId, authorId, timestamp } = message
   updateCache<Message[]>(queryClient, ['messages', conversationId], messages =>
     messages.some(item => item.id === id) ? messages : [...messages, message]
   )
@@ -61,7 +61,16 @@ export function addMessage(queryClient: QueryClient, userId: number, message: Me
     updateCache<Conversation[]>(queryClient, listKey, list =>
       list.map(item =>
         item.id === conversationId
-          ? { ...item, lastMessage: message, lastMessageTimestamp: timestamp }
+          ? {
+              ...item,
+              lastMessage: message,
+              lastMessageTimestamp: timestamp,
+              // Unless the list already came with it
+              unreadCount:
+                authorId !== userId && id !== item.lastMessage?.id
+                  ? item.unreadCount + 1
+                  : item.unreadCount,
+            }
           : item
       )
     )

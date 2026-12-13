@@ -1,11 +1,15 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Router } from 'next/router'
+import type { ReactNode } from 'react'
 import App from '../pages/_app'
 import ConversationPage from '../pages/conversations/[id]'
 import { createQueryClient } from '../api/queryClient'
 import { installFakeApi } from '../testing/fakeApi'
 import { FakeSocket } from '../testing/fakeSocket'
 import { goTo, mockRouter } from '../testing/router'
+
+// Next.js fills it outside of React. React can also do it, which is enough here
+jest.mock('next/head', () => ({ children }: { children: ReactNode }) => children)
 
 jest.mock('next/router', () => ({
   useRouter: () => jest.requireActual('../testing/router').mockRouter,
@@ -25,7 +29,13 @@ const getSocket = () => FakeSocket.all[FakeSocket.all.length - 1]
 const receive = (event: unknown) => act(() => getSocket().receive(event))
 const getLog = () => within(screen.getByRole('log'))
 const getList = () => within(screen.getByRole('navigation'))
-const countRequests = () => jest.mocked(global.fetch).mock.calls.length
+const getRequests = (method: string) =>
+  jest.mocked(global.fetch).mock.calls.filter(([, init]) => init?.method === method)
+const countRequests = () => getRequests('GET').length
+const setVisibility = (state: DocumentVisibilityState) => {
+  jest.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
+  act(() => void document.dispatchEvent(new Event('visibilitychange')))
+}
 const type = (value: string) =>
   fireEvent.change(screen.getByRole('textbox', { name: 'Votre message' }), { target: { value } })
 
@@ -49,6 +59,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup()
   queryClient.clear()
+  jest.restoreAllMocks()
   jest.useRealTimers()
 })
 
@@ -120,6 +131,39 @@ it('shows a message sent from this tab only once, even if it comes back first', 
   await wait(100)
   expect(getLog().getAllByText('Salut')).toHaveLength(1)
   expect(screen.queryByText('Envoi…')).not.toBeInTheDocument()
+})
+
+it('counts what arrives in the other conversations, and follows the other tabs', async () => {
+  api.messages.push({ ...message, id: 60, conversationId: 3, authorId: 4 })
+  receive({ type: 'message', message: { ...message, id: 60, conversationId: 3, authorId: 4 } })
+  receive({ type: 'message', message: { ...message, id: 60, conversationId: 3, authorId: 4 } })
+  await wait(0)
+  expect(getList().getByRole('link', { name: /1 message non lu.*Elodie/ })).toBeInTheDocument()
+  await wait(100)
+  expect(document.title).toBe('(1) Jeremie - leboncoin')
+  // It isn't open
+  expect(getRequests('PUT')).toEqual([])
+
+  receive({ type: 'read', conversationId: 3, unreadCount: 0 })
+  await wait(100)
+  expect(getList().queryByText(/non lu/)).not.toBeInTheDocument()
+  expect(document.title).toBe('Jeremie - leboncoin')
+})
+
+it('marks the open conversation as read, but not from a background tab', async () => {
+  setVisibility('hidden')
+  api.lastReadIds[1] = 2
+  api.messages.push(message)
+  receive({ type: 'message', message })
+  await wait(100)
+  expect(document.title).toBe('(1) Jeremie - leboncoin')
+  expect(getRequests('PUT')).toEqual([])
+
+  setVisibility('visible')
+  await wait(100)
+  expect(api.lastReadIds[1]).toBe(50)
+  expect(getRequests('PUT')).toHaveLength(1)
+  expect(document.title).toBe('Jeremie - leboncoin')
 })
 
 it('says when the other person is writing, until they stop or send', async () => {

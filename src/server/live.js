@@ -6,7 +6,8 @@ const { getParticipants, isDeletedFor } = require('./middleware/conversations')
  *   { type: 'message', message }        a message was sent, by either person
  *   { type: 'changed', message }        its author edited or deleted it
  *   { type: 'typing', conversationId }  the other person is writing
- * The browser only sends the last one.
+ *   { type: 'read', conversationId, unreadCount }  the user read it, maybe in another tab
+ * The browser only sends 'typing'.
  */
 module.exports = function createLive(server, db) {
   const sockets = new WebSocketServer({ server, path: '/live', maxPayload: 1024 })

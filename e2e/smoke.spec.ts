@@ -33,6 +33,32 @@ test('two people talk live, and see each other writing', async ({ openAs }) => {
   await expect(jeremie.getByText('Thibaut écrit')).toBeHidden()
 })
 
+test('shows what is unread, until it is opened', async ({ openAs }) => {
+  const thibaut = await openAs(THIBAUT)
+  const jeremie = await openAs(JEREMIE, '/conversations/1')
+  await expect(getList(thibaut).getByRole('link', { name: /Jeremie/ })).toBeVisible()
+  await expect(thibaut).toHaveTitle('Messages - leboncoin')
+
+  await getInput(jeremie).fill('Bonjour')
+  await getInput(jeremie).press('Enter')
+  await expect(thibaut).toHaveTitle('(1) Messages - leboncoin')
+  await getInput(jeremie).fill('Toujours disponible ?')
+  await getInput(jeremie).press('Enter')
+  await expect(thibaut).toHaveTitle('(2) Messages - leboncoin')
+  await expect(getList(thibaut)).toContainText('2 messages non lus')
+  await thibaut.reload()
+  await expect(getList(thibaut)).toContainText('2 messages non lus')
+
+  const saved = thibaut.waitForResponse(response => response.url().includes('/reads/1/1') && response.ok())
+  await getList(thibaut).getByRole('link', { name: /Jeremie/ }).click()
+  await expect(getMessages(thibaut).getByText('Toujours disponible ?')).toBeVisible()
+  await saved
+  await thibaut.goto('/')
+  await expect(getList(thibaut).getByRole('link', { name: /Jeremie/ })).toBeVisible()
+  await expect(getList(thibaut)).not.toContainText('non lu')
+  await expect(thibaut).toHaveTitle('Messages - leboncoin')
+})
+
 test('edits a message, then deletes it, for both people', async ({ openAs }) => {
   const thibaut = await openAs(THIBAUT, '/conversations/1')
   const jeremie = await openAs(JEREMIE, '/conversations/1')

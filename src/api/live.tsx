@@ -10,7 +10,8 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { API_URL } from './client'
 import { addMessage, replaceMessage, sendMessageKey } from './messages'
-import { parseMessage } from './parsers'
+import { parseMessage, parseUnread } from './parsers'
+import { setUnreadCount } from './reads'
 import { ConnectionContext } from './useRefetchInterval'
 
 const LIVE_URL = API_URL.replace(/^http/, 'ws')
@@ -67,6 +68,11 @@ export function LiveProvider({ userId, children }: LiveProviderProps) {
         if (event.type === 'typing') setIsTyping(Number(event.conversationId), true)
         if (event.type === 'changed') {
           replaceMessage(queryClient, userId, parseMessage(event.message))
+        }
+        // In another tab, for example
+        if (event.type === 'read') {
+          const { unreadCount } = parseUnread(event)
+          setUnreadCount(queryClient, userId, Number(event.conversationId), unreadCount)
         }
         if (event.type !== 'message') return
 

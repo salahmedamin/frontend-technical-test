@@ -30,7 +30,7 @@ function backfill(data) {
   })
 
   data.conversations.forEach(conversation => {
-    const { id, senderId, recipientId, deletedFor = [], drafts = [] } = conversation
+    const { id, senderId, recipientId, deletedFor = [], drafts = [], reads } = conversation
     const lastMessage = lastMessages.get(id) ?? null
     const participants = [senderId, recipientId]
 
@@ -46,6 +46,11 @@ function backfill(data) {
     // The two participants at most, once each
     set(conversation, 'deletedFor', participants.filter(userId => deletedFor.includes(userId)))
     set(conversation, 'drafts', drafts.filter(({ userId }) => participants.includes(userId)))
+    // Nobody wants to find years of old messages marked as unread
+    const allRead = lastMessage
+      ? participants.map(userId => ({ userId, messageId: lastMessage.id }))
+      : []
+    set(conversation, 'reads', (reads ?? allRead).filter(({ userId }) => participants.includes(userId)))
   })
 
   return fixes

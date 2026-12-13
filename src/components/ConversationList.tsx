@@ -139,6 +139,8 @@ function ConversationItem({
   const { t, locale } = useI18n()
   const other = getOtherParticipant(conversation, userId)
   const { lastMessage, draft } = conversation
+  // What arrives in the open conversation is read at once
+  const unreadCount = isSelected ? 0 : conversation.unreadCount
   const isTyping = useIsTyping(conversation.id)
   const isHydrated = useIsHydrated()
   const timestamp = getLastActivity(conversation)
@@ -152,7 +154,15 @@ function ConversationItem({
         className={styles.item}
         aria-current={isSelected ? 'page' : undefined}
       >
-        <Avatar userId={other.id} nickname={name} />
+        <span className={styles.avatar}>
+          <Avatar userId={other.id} nickname={name} />
+          {unreadCount > 0 && (
+            <span className={styles.unread}>
+              <span aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span>
+              <span className="visually-hidden">{t.unreadMessages(unreadCount)}</span>
+            </span>
+          )}
+        </span>
         <span className={styles.details}>
           <span className={styles.heading}>
             <span className={styles.nickname}>{name}</span>
@@ -173,7 +183,7 @@ function ConversationItem({
               </span>
             )}
           </span>
-          <span className={styles.secondary}>
+          <span className={styles.secondary} data-unread={unreadCount > 0}>
             {isTyping ? (
               <em className={styles.notice}>{t.typing}</em>
             ) : isDraftShown ? (

@@ -11,4 +11,6 @@ export interface Conversation {
   lastMessage: Message | null
   /** What the logged user started to write. Empty when there is nothing. */
   draft: string
+  /** How many messages of the other person the logged user hasn't seen. */
+  unreadCount: number
 }

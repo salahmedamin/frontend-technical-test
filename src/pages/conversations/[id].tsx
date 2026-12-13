@@ -1,10 +1,10 @@
-import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useConversations } from '../../api/conversations'
 import { useInitialData } from '../../api/initialData'
 import { useNicknames } from '../../api/nicknames'
 import { ConversationThread } from '../../components/ConversationThread'
 import { withMessagingLayout } from '../../components/MessagingLayout'
+import { PageTitle } from '../../components/PageTitle'
 import { PaneHeader } from '../../components/PaneHeader'
 import { StatusMessage } from '../../components/StatusMessage'
 import { useI18n } from '../../i18n'
@@ -31,9 +31,7 @@ const ConversationPage: PageWithLayout = () => {
 
   return (
     <>
-      <Head>
-        <title>{`${title} - leboncoin`}</title>
-      </Head>
+      <PageTitle title={title} />
       {conversationId === undefined || isNotFound ? (
         <>
           <PaneHeader title={title} />
@@ -52,6 +50,7 @@ const ConversationPage: PageWithLayout = () => {
           other={other}
           otherNickname={title}
           draft={conversation?.draft}
+          unreadCount={conversation?.unreadCount ?? 0}
         />
       )}
     </>

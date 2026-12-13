@@ -42,6 +42,7 @@ export const en: Translations = {
   pin: 'Pin',
   unpin: 'Unpin',
   pinned: 'Pinned',
+  unreadMessages: count => (count === 1 ? '1 unread message' : `${count} unread messages`),
   giveNickname: 'Give a nickname',
   deleteConversation: 'Delete conversation',
   conversationsStale: 'The list couldn’t be refreshed.',

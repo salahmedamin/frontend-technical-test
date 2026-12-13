@@ -10,7 +10,7 @@ const toResponse = (data: unknown, status = 200) => ({
 
 /** An in-memory version of the API, which can be broken on demand. */
 export function installFakeApi() {
-  const conversations: Omit<Conversation, 'lastMessage' | 'draft'>[] = [
+  const conversations: Omit<Conversation, 'lastMessage' | 'draft' | 'unreadCount'>[] = [
     { id: 1, senderId: 1, senderNickname: 'Thibaut', recipientId: 2, recipientNickname: 'Jeremie', lastMessageTimestamp: 100 },
     { id: 3, senderId: 4, senderNickname: 'Elodie', recipientId: 1, recipientNickname: 'Thibaut', lastMessageTimestamp: 200 },
   ]
@@ -27,6 +27,7 @@ export function installFakeApi() {
   const nicknames: { contactId: number; nickname: string }[] = []
   const pins: number[] = []
   const drafts: Record<number, string> = {}
+  const lastReadIds: Record<number, number> = {}
   const deletions: string[] = []
   const searches: string[] = []
   const posts: { path: string; body: Record<string, unknown> }[] = []
@@ -39,6 +40,8 @@ export function installFakeApi() {
     pins,
     /** By conversation id. */
     drafts,
+    /** By conversation id. Everything is read in the others. */
+    lastReadIds,
     deletions,
     searches,
     /** Return a status to make a request fail. */
@@ -54,6 +57,14 @@ export function installFakeApi() {
     messages
       .filter(message => message.conversationId === id)
       .reduce<Message | null>((last, item) => (last && last.timestamp > item.timestamp ? last : item), null)
+
+  const getUnreadCount = (id: number) =>
+    messages.filter(
+      message =>
+        message.conversationId === id &&
+        message.authorId !== 1 &&
+        message.id > (lastReadIds[id] ?? Infinity)
+    ).length
 
   const respond = (path: string) => {
     if (path === '/api/users') return toResponse(users)
@@ -78,6 +89,7 @@ export function installFakeApi() {
           ...item,
           lastMessage: getLastMessage(item.id),
           draft: drafts[item.id] ?? '',
+          unreadCount: getUnreadCount(item.id),
         }))
       )
     }
@@ -105,6 +117,11 @@ export function installFakeApi() {
     if (draftId) {
       drafts[Number(draftId)] = JSON.parse(init.body!).body
       return toResponse({})
+    }
+    const readId = Number(path.match(/^\/reads\/(\d+)\/1$/)?.[1])
+    if (readId) {
+      lastReadIds[readId] = JSON.parse(init.body!).messageId
+      return toResponse({ unreadCount: getUnreadCount(readId) })
     }
     const [, editedId] = path.match(/^\/message\/(\d+)\?userId=1$/) ?? []
     if (editedId) {

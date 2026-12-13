@@ -41,6 +41,7 @@ export const fr = {
   pin: 'Épingler',
   unpin: 'Désépingler',
   pinned: 'Épinglée',
+  unreadMessages: (count: number) => (count > 1 ? `${count} messages non lus` : `${count} message non lu`),
   giveNickname: 'Donner un surnom',
   deleteConversation: 'Supprimer la conversation',
   conversationsStale: 'La liste n’a pas pu être actualisée.',

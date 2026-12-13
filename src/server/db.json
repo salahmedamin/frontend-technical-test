@@ -15,7 +15,17 @@
         "body": "Bonjour c'est le troisième message de la première conversation"
       },
       "deletedFor": [],
-      "drafts": []
+      "drafts": [],
+      "reads": [
+        {
+          "userId": 1,
+          "messageId": 3
+        },
+        {
+          "userId": 2,
+          "messageId": 3
+        }
+      ]
     },
     {
       "id": 2,
@@ -32,7 +42,17 @@
         "body": "Bonjour c'est le premier message de la seconde conversation"
       },
       "deletedFor": [],
-      "drafts": []
+      "drafts": [],
+      "reads": [
+        {
+          "userId": 1,
+          "messageId": 4
+        },
+        {
+          "userId": 3,
+          "messageId": 4
+        }
+      ]
     },
     {
       "id": 3,
@@ -43,7 +63,8 @@
       "lastMessageTimestamp": 1625648667,
       "lastMessage": null,
       "deletedFor": [],
-      "drafts": []
+      "drafts": [],
+      "reads": []
     }
   ],
   "messages": [

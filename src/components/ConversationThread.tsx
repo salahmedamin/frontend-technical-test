@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import { useSaveDraft } from '../api/drafts'
 import { useSendTyping } from '../api/live'
 import { useMessages, useSendMessage } from '../api/messages'
+import { useMarkAsRead } from '../api/reads'
 import { useI18n } from '../i18n'
 import type { PublicUser } from '../types/user'
 import { isFindShortcut } from '../utils/isFindShortcut'
@@ -24,6 +25,7 @@ interface ConversationThreadProps {
   otherNickname: string
   /** Undefined while the conversations are loading. */
   draft: string | undefined
+  unreadCount: number
 }
 
 export function ConversationThread({
@@ -32,9 +34,11 @@ export function ConversationThread({
   other,
   otherNickname,
   draft,
+  unreadCount,
 }: ConversationThreadProps) {
   const { t } = useI18n()
   const messagesResult = useMessages(conversationId)
+  useMarkAsRead(conversationId, userId, unreadCount, messagesResult)
   const { send, retry, discard, outgoing } = useSendMessage(conversationId, userId)
   const saveDraft = useSaveDraft(conversationId, userId)
   const sendTyping = useSendTyping()

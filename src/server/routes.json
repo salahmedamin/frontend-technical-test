@@ -6,6 +6,7 @@
   "/message/:id\\?userId=:userId": "/messages?id=:id&userId=:userId",
   "/message/:id": "/messages?id=:id",
   "/drafts/:conversationId/:userId": "/drafts?conversationId=:conversationId&userId=:userId",
+  "/reads/:conversationId/:userId": "/reads?conversationId=:conversationId&userId=:userId",
   "/pins/:userId": "/pins?userId=:userId",
   "/pins/:userId/:conversationId": "/pins?userId=:userId&conversationId=:conversationId",
   "/nicknames/:userId": "/nicknames?userId=:userId",
