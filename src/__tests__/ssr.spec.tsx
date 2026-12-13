@@ -36,6 +36,7 @@ beforeEach(() => {
 afterEach(() => {
   createQueryClient().clear()
   jest.restoreAllMocks()
+  jest.useRealTimers()
 })
 
 /** What App.getInitialProps gives to the first page. */
@@ -113,8 +114,14 @@ describe('First page sent by the server', () => {
           signal!.addEventListener('abort', () => reject(new Error('aborted')))
         )
     ) as unknown as typeof fetch
-    const start = Date.now()
-    expect((await getProps()).initialData).toEqual({ pinnedIds: [] })
-    expect(Date.now() - start).toBeLessThan(1000)
+    jest.useFakeTimers()
+    const onReady = jest.fn()
+    void getProps().then(onReady)
+    await jest.advanceTimersByTimeAsync(299)
+    expect(onReady).not.toHaveBeenCalled()
+    await jest.advanceTimersByTimeAsync(1)
+    expect(onReady).toHaveBeenCalledWith(
+      expect.objectContaining({ initialData: { pinnedIds: [] } })
+    )
   })
 })
