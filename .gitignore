@@ -36,3 +36,6 @@ yarn-error.log*
 
 # SWC
 .swc
+
+# created by TypeScript
+*.tsbuildinfo
