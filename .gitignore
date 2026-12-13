@@ -39,3 +39,6 @@ yarn-error.log*
 
 # created by TypeScript
 *.tsbuildinfo
+
+# created by npm run generate-large-db
+/src/server/db.large.json

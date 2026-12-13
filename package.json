@@ -7,7 +7,12 @@
     "dev:turbo": "next dev --turbo",
     "build": "next build",
     "start": "next start",
+    "backfill-db": "node scripts/backfill-db.js",
+    "prestart-server": "node scripts/backfill-db.js",
     "start-server": "node src/server/index.js",
+    "prestart-server:large": "node scripts/backfill-db.js src/server/db.large.json",
+    "start-server:large": "node src/server/index.js src/server/db.large.json",
+    "generate-large-db": "node scripts/generate-large-db.js",
     "test": "jest",
     "lint": "next lint"
   },
