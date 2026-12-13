@@ -1,12 +1,13 @@
-const path = require('path')
-const db = require(`${path.dirname(__filename)}/../db.json`)
-
 // Need this middleware to catch some requests
 // and return both conversations where userId is sender or recipient
 module.exports = (req, res, next) => {
+  // Live data: requiring db.json would keep the content it had at startup,
+  // so new conversations would only be listed after a restart
+  const { db } = req.app
+
   if (/conversations/.test(req.url) && req.method === 'GET') {
     const userId = req.query?.senderId
-    const result = db?.conversations?.filter(
+    const result = db.get('conversations').value().filter(
       conv => conv.senderId == userId || conv.recipientId == userId
     )
 
