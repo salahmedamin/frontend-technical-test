@@ -1,0 +1,88 @@
+.search {
+  composes: slideIn from '../styles/motion.module.css';
+  position: relative;
+  flex: none;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Over the messages, so that they don't move while typing */
+.panel {
+  composes: fadeIn from '../styles/motion.module.css';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  max-height: min(24rem, 50vh);
+  overflow-y: auto;
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+  /* Only below: the shadow would also darken the search field above */
+  clip-path: inset(0 0 -3rem);
+}
+
+.count {
+  margin: 0;
+  padding: 0.75rem 1.25rem 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.results {
+  margin: 0;
+  padding: 0 0.5rem 0.5rem;
+  list-style: none;
+}
+
+.result {
+  display: grid;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.result:focus-visible {
+  outline-offset: -3px;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heading time {
+  flex: none;
+}
+
+.snippet {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.snippet mark {
+  border-radius: 0.125rem;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+}

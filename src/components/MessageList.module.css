@@ -1,0 +1,219 @@
+.container {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.latest {
+  position: absolute;
+  bottom: 1rem;
+  left: calc(50% - 1.375rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 180ms, transform 180ms, visibility 180ms, background-color 150ms;
+}
+
+.latest:hover {
+  background: var(--surface-hover);
+}
+
+/* `visibility` also takes it away from the keyboard and screen readers */
+.latest[data-visible='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+
+.scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.list {
+  position: relative;
+  flex: none;
+  /* Short conversations sit just above the text box */
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: absolute;
+  top: 0;
+  right: 1.25rem;
+  left: 1.25rem;
+}
+
+.day {
+  margin: 0;
+  padding: 0.75rem 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.mine,
+.theirs {
+  width: fit-content;
+  max-width: min(85%, 36rem);
+}
+
+.mine {
+  margin-left: auto;
+}
+
+.bubble {
+  position: relative;
+  width: fit-content;
+}
+
+.mine .bubble {
+  margin-left: auto;
+}
+
+.body {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1.125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.mine .body {
+  border-bottom-right-radius: 0.25rem;
+  background: var(--accent);
+  color: #fff;
+}
+
+.theirs .body {
+  border-bottom-left-radius: 0.25rem;
+  background: var(--surface-message);
+}
+
+.body[data-deleted='true'] {
+  border: 1px solid var(--border-input);
+  background: none;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* A ring works on both colours of message, and doesn't move anything */
+.body[data-highlighted='true'] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--accent-text);
+}
+
+.body[data-highlighted='true'] {
+  animation: pulse 0.6s ease-out 2;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 10px var(--accent-soft);
+  }
+}
+
+.arriving {
+  composes: riseIn from '../styles/motion.module.css';
+}
+
+.meta {
+  margin-top: 0.125rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.mine .meta {
+  text-align: right;
+}
+
+.failed {
+  color: var(--error-text);
+  font-weight: 700;
+}
+
+.failed button {
+  min-height: 1.75rem;
+  margin-left: 0.625rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.edited {
+  /* Easy to press, without making the line taller */
+  min-height: 1.75rem;
+  margin: -0.375rem 0.5rem -0.375rem 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.125rem;
+  cursor: pointer;
+}
+
+.edited:hover {
+  color: var(--text);
+}
+
+.options {
+  position: absolute;
+  top: calc(50% - 1rem);
+  right: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.options:hover {
+  background: var(--surface-message);
+  color: var(--text);
+}
+
+/* With a mouse, only for the message under it. Touch screens always show it */
+@media (hover: hover) {
+  .options {
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+
+  .row:hover .options,
+  .options:focus-visible {
+    opacity: 1;
+  }
+}
