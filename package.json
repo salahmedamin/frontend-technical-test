@@ -14,6 +14,7 @@
     "start-server:large": "node src/server/index.js src/server/db.large.json",
     "generate-large-db": "node scripts/generate-large-db.js",
     "test": "jest",
+    "test:e2e": "playwright test",
     "lint": "next lint"
   },
   "engines": {
@@ -28,6 +29,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",

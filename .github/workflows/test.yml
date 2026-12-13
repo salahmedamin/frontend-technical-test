@@ -13,4 +13,8 @@ jobs:
       with:
         node-version-file: '.nvmrc'
     - run: npm ci
+    - run: npm run lint
     - run: npm test
+    - run: npx playwright install --with-deps chromium
+    # Builds the production version, then uses it like a user would
+    - run: npm run test:e2e
