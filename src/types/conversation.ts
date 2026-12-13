@@ -1,3 +1,5 @@
+import type { Message } from './message'
+
 export interface Conversation {
   id: number
   recipientId: number
@@ -5,4 +7,8 @@ export interface Conversation {
   senderId: number
   senderNickname: string,
   lastMessageTimestamp: number,
+  /** Null when nothing was said yet. */
+  lastMessage: Message | null
+  /** What the logged user started to write. Empty when there is nothing. */
+  draft: string
 }
