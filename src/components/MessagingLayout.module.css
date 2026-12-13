@@ -1,0 +1,67 @@
+.screen {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+}
+
+.list,
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Mobile: one screen at a time */
+@media (max-width: 767px) {
+  .layout[data-page='list'] .content,
+  .layout[data-page='conversation'] .list {
+    display: none;
+  }
+
+  /* Restarts each time the pane is displayed again */
+  .layout[data-animated='true'] .content {
+    animation: enter-right 220ms ease-out;
+  }
+
+  .layout[data-animated='true'] .list {
+    animation: enter-left 220ms ease-out;
+  }
+}
+
+@keyframes enter-right {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+
+@keyframes enter-left {
+  from {
+    opacity: 0;
+    transform: translateX(-2rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(17rem, 22rem) 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    width: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+    border-inline: 1px solid var(--border);
+  }
+
+  .list {
+    border-right: 1px solid var(--border);
+  }
+}
