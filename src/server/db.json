@@ -6,7 +6,16 @@
       "recipientNickname": "Jeremie",
       "senderId": 1,
       "senderNickname": "Thibaut",
-      "lastMessageTimestamp": 1625637849
+      "lastMessageTimestamp": 1625648667,
+      "lastMessage": {
+        "id": 3,
+        "conversationId": 1,
+        "timestamp": 1625648667,
+        "authorId": 2,
+        "body": "Bonjour c'est le troisième message de la première conversation"
+      },
+      "deletedFor": [],
+      "drafts": []
     },
     {
       "id": 2,
@@ -14,7 +23,16 @@
       "recipientNickname": "Patrick",
       "senderId": 1,
       "senderNickname": "Thibaut",
-      "lastMessageTimestamp": 1620284667
+      "lastMessageTimestamp": 1620284667,
+      "lastMessage": {
+        "id": 4,
+        "conversationId": 2,
+        "timestamp": 1620284667,
+        "authorId": 2,
+        "body": "Bonjour c'est le premier message de la seconde conversation"
+      },
+      "deletedFor": [],
+      "drafts": []
     },
     {
       "id": 3,
@@ -22,7 +40,10 @@
       "recipientNickname": "Thibaut",
       "senderId": 4,
       "senderNickname": "Elodie",
-      "lastMessageTimestamp": 1625648667
+      "lastMessageTimestamp": 1625648667,
+      "lastMessage": null,
+      "deletedFor": [],
+      "drafts": []
     }
   ],
   "messages": [
@@ -75,6 +96,18 @@
       "id": 4,
       "nickname": "Elodie",
       "token": "xxxx"
+    },
+    {
+      "id": 5,
+      "nickname": "Camille",
+      "token": "xxxx"
+    },
+    {
+      "id": 6,
+      "nickname": "Nadia",
+      "token": "xxxx"
     }
-  ]
+  ],
+  "nicknames": [],
+  "pins": []
 }
