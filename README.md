@@ -150,7 +150,7 @@ The server sends the page with the first 20 conversations already in it, then th
 
 ### Accessibility and speed
 
-- Works with a keyboard. Animations mostly move or fade elements, so they stay smooth, and they are off for people who ask for reduced motion. New messages and errors are announced to screen readers. The main screens have no issues reported by axe.
+- Works with a keyboard. Animations mostly move or fade elements, so they stay smooth, and they are off for people who ask for reduced motion. New messages and errors are announced to screen readers. [axe](https://github.com/dequelabs/axe-core) finds no issue on the main screens and windows, in both themes: this is [checked at each push](e2e/accessibility.spec.ts).
 - Long lists only render the rows on screen: conversations, users and messages. A conversation of 50,000 messages opens and scrolls smoothly. The trade-off is that the browser's own search only finds what is displayed, which is why the app has its own.
 - Scrolling the list sends no request.
 - About 145 kB of JavaScript on first load, most of it React and Next.js.
