@@ -80,7 +80,8 @@ html,
 body {
   padding: 0;
   margin: 0;
-  font-family: system-ui, sans-serif;
+  /* Set in _app.tsx. The others are for the letters it doesn't have, such as Arabic */
+  font-family: var(--font), system-ui, sans-serif;
   color: var(--text);
   background: var(--surface);
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import NextApp, { type AppContext, type AppProps } from 'next/app'
+import localFont from 'next/font/local'
 import Head from 'next/head'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
@@ -15,6 +16,9 @@ import { getLoggedUserId } from '../utils/getLoggedUserId'
 import { readTheme, type Theme } from '../utils/theme'
 import { LoggedUserContext } from '../utils/useLoggedUserId'
 import '../styles/globals.css'
+
+// The font of leboncoin's design system. Part of the project, so that nothing is asked to Google
+const nunitoSans = localFont({ src: '../styles/fonts/NunitoSans.woff2', weight: '200 1000' })
 
 type AppPropsWithLayout = AppProps & {
   Component: PageWithLayout
@@ -44,6 +48,8 @@ export default function App({
     <QueryClientProvider client={queryClient}>
       <Head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        {/* Used by globals.css. The constant above is the only thing it contains */}
+        <style dangerouslySetInnerHTML={{ __html: `:root{--font:${nunitoSans.style.fontFamily}}` }} />
       </Head>
       <I18nProvider initialLocale={locale}>
         <LoggedUserContext.Provider value={loggedUserId}>
