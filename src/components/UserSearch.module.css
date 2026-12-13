@@ -1,0 +1,5 @@
+.count {
+  margin: 0.5rem 1.25rem 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
